@@ -52,7 +52,42 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
 <div id="ask" role="alertdialog" aria-labelledby="qt" aria-describedby="qp" hidden><div><h2 id="qt">Ricominciare da capo?</h2><p id="qp"></p><button id="no">Annulla</button><button id="yes">Sì, azzera tutto</button></div></div>
 <script>var _a;
 {
-  let settle2 = function() {
+  let bake2 = function(s) {
+    const b = s.box, z = Math.min(1800 / b[2], 1800 / b[3]), q = document.createElement("canvas"), k = c, L2 = [q];
+    q.width = Math.ceil(b[2] * z);
+    q.height = Math.ceil(b[3] * z);
+    c = q.getContext("2d");
+    c.lineCap = c.lineJoin = "round";
+    c.setTransform(z, 0, 0, z, -b[0] * z, -b[1] * z);
+    for (const o of s.art) if (!o.live) o(0);
+    c = k;
+    let u = q;
+    while (u.width > 60) {
+      const n = document.createElement("canvas");
+      n.width = u.width >> 1;
+      n.height = u.height >> 1;
+      const y = n.getContext("2d");
+      y.imageSmoothingQuality = "high";
+      y.drawImage(u, 0, 0, n.width, n.height);
+      L2.push(u = n);
+    }
+    return L2;
+  }, art2 = function(s, m, t) {
+    const b = s.box, px = b[2] * m.s * dpr, L2 = s.bit || (s.bit = bake2(s));
+    if (px <= L2[0].width * 1.1) {
+      const l = Math.max(0, Math.min(L2.length - 1, Math.floor(Math.log2(L2[0].width / px) + 0.2)));
+      c.imageSmoothingQuality = "high";
+      c.drawImage(L2[l], b[0], b[1], b[2], b[3]);
+      for (const o of s.art) if (o.live) o(t);
+      return;
+    }
+    const x0 = -m.x / m.s, y0 = -m.y / m.s, x1 = (W - m.x) / m.s, y1 = (Hh - m.y) / m.s, e = 0.5 / m.s;
+    for (const o of s.art) {
+      const q = o.b;
+      if (q && (q[2] < x0 || q[0] > x1 || q[3] < y0 || q[1] > y1 || q[2] - q[0] < e && q[3] - q[1] < e)) continue;
+      o(t);
+    }
+  }, settle2 = function() {
     let k = cam.k, m = cam, n = 0;
     while (!covers(k, m) && n++ < 20) [k, m] = upT(k, m);
     for (let go = 1; go; ) {
@@ -99,7 +134,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
         c.clip();
       }
     }
-    for (const o of s.art) o(t);
+    art2(s, m, t);
     for (const o of things) if (o.in === k) {
       seen.push({ o, x: m.x + o.x * m.s, y: m.y + o.y * m.s, r: o.r * m.s });
       if (o.r * m.s < 0.4) continue;
@@ -139,6 +174,12 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       glide.n -= d;
       if (glide.n <= 0) glide = null;
     }
+    if (!dirty && !pops.length && now - shown < 45) {
+      requestAnimationFrame(frame2);
+      return;
+    }
+    dirty = 0;
+    shown = now;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = "#fff";
     c.fillRect(0, 0, cv.width, cv.height);
@@ -250,6 +291,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     save();
     hud2();
     home2();
+    dirty = 1;
     $("end").hidden = true;
     say2("Trova 3 mele", "Si ricomincia da capo.");
   }, size2 = function() {
@@ -263,15 +305,30 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     }
     W = w;
     Hh = h;
+    dirty = 1;
     cam ? settle2() : home2();
   };
-  var settle = settle2, zoomAt = zoomAt2, home = home2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, restart = restart2, size = size2;
-  const $ = (i) => document.getElementById(i), cv = $("c"), c = cv.getContext("2d");
+  var bake = bake2, art = art2, settle = settle2, zoomAt = zoomAt2, home = home2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, restart = restart2, size = size2;
+  const $ = (i) => document.getElementById(i), cv = $("c");
+  let c = cv.getContext("2d");
   const INK = "#171717", RED = "#d8231f", GREEN = "#3f9b2f", BLUE = "#1a5fd6", G1 = "#ececec", G2 = "#cfcfcf", G3 = "#8d8d8d";
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
   let sd = 7;
   const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + rnd() * (b - a);
   let ops;
+  const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"), sp = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  sv.setAttribute("style", "position:absolute;width:0;height:0;visibility:hidden");
+  sv.appendChild(sp);
+  document.body.appendChild(sv);
+  const bb = (d, w) => {
+    try {
+      sp.setAttribute("d", d);
+      const b = sp.getBBox(), q = (w || 0) * 0.8;
+      return [b.x - q, b.y - q, b.x + b.width + q, b.y + b.height + q];
+    } catch {
+      return null;
+    }
+  };
   let tint = false;
   const BL = { [INK]: BLUE, "#3b3b3b": "#4a86e8", "#4c0806": BLUE, [G1]: "#dce8fb", [G2]: "#b9d1f7", [G3]: "#7fa9ee" }, tc = (k) => tint && BL[k] || k;
   const paint = (p, f, s, w) => {
@@ -287,7 +344,9 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   };
   const P = (d, f, s = INK, w = 3) => {
     const p = new Path2D(d);
-    ops.push(() => paint(p, f, s, w));
+    const o = () => paint(p, f, s, w);
+    o.b = bb(d, s ? w : 0);
+    ops.push(o);
   };
   const ln = (x1, y1, x2, y2, k = 0.012) => {
     const l = Math.hypot(x2 - x1, y2 - y1) * k;
@@ -306,12 +365,14 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     let q = "";
     for (let i = -h; i < w; i += gap) q += dir > 0 ? ln(x + i + rr(0, gap * 0.4), y, x + i + h, y + h, 6e-3) : ln(x + i + h, y, x + i + rr(0, gap * 0.4), y + h, 6e-3);
     const p = new Path2D(q);
-    ops.push(() => {
+    const o = () => {
       c.save();
       c.clip(k);
       paint(p, 0, col, lw);
       c.restore();
-    });
+    };
+    o.b = [x, y, x + w, y + h];
+    ops.push(o);
   };
   const box = (x, y, w, h) => "M".concat(x, " ").concat(y, "h").concat(w, "v").concat(h, "h").concat(-w, "Z");
   const T = (s, x, y, z, f = INK) => ops.push(() => {
@@ -320,7 +381,10 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     c.textAlign = "center";
     c.fillText(s, x, y);
   });
-  const A = (f) => ops.push(f);
+  const A = (f) => {
+    f.live = 1;
+    ops.push(f);
+  };
   const scene = (f) => {
     ops = [];
     f();
@@ -366,7 +430,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       P("M-150 368L-40 386Q-24 392-34 402L-152 388Z", "#3b3b3b", INK, 3);
     }) },
     /* il villaggio in cima */
-    village: { box: [-1500, -1700, 3e3, 1900], up: ["apple", -100, -230, 0.03], art: scene(() => {
+    village: { box: [-1500, -1700, 3e3, 2400], up: ["apple", -100, -230, 0.03], art: scene(() => {
       for (let i = 0; i < 110; i++) {
         const x = rr(-1500, 1500);
         O(x, g(x) + rr(30, 620), rr(3, 8), rr(2, 5), "rgba(255,255,255,.62)", 0, 0);
@@ -755,7 +819,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     P("M20-40q8 20 0 34M48-34q8 18 0 32M74-18q6 12 0 24", 0, "#8d8d8d", 4);
   });
   const apples = things.filter((o) => o.a), eggs = things.filter((o) => !o.a);
-  let W = 1, Hh = 1, cam, found = /* @__PURE__ */ new Set(), done = false, won = false, dirty = 1;
+  let W = 1, Hh = 1, shown = 0, cam, found = /* @__PURE__ */ new Set(), done = false, won = false, dirty = 1;
   try {
     const s = JSON.parse(localStorage.getItem("tremele") || "null");
     if (s) {
@@ -801,7 +865,15 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   const rank = (q) => q.o.big ? q.r < Math.max(W, Hh) * 1.6 ? 5 : 99 : q.in || q.o.a ? q.k : 10 + q.k;
   const ptr = /* @__PURE__ */ new Map();
   let p0 = [0, 0], moved = 0, t0 = 0, lastTap = null, multi = false, pt = 0;
+  const clean = () => {
+    ptr.clear();
+    multi = false;
+    vx = vy = 0;
+  };
+  addEventListener("blur", clean);
+  document.addEventListener("visibilitychange", clean);
   cv.addEventListener("pointerdown", (e) => {
+    if (e.isPrimary) ptr.clear();
     try {
       cv.setPointerCapture(e.pointerId);
     } catch {
@@ -861,6 +933,8 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   };
   cv.addEventListener("pointerup", up);
   cv.addEventListener("pointercancel", up);
+  cv.addEventListener("lostpointercapture", (e) => ptr.delete(e.pointerId));
+  for (const v of ["touchstart", "touchmove"]) cv.addEventListener(v, (e) => e.preventDefault(), { passive: false });
   cv.addEventListener("wheel", (e) => {
     e.preventDefault();
     zoomAt2(e.clientX, e.clientY, Math.exp(-Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1))) * (e.ctrlKey ? 0.01 : 22e-4)));
@@ -911,9 +985,11 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   }, set cam(v) {
     cam = v;
     settle2();
+    dirty = 1;
   }, get seen() {
     return seen;
   }, zoomAt: zoomAt2, pan, found, dn, S };
+  for (const k in S) S[k].bit = bake2(S[k]);
   requestAnimationFrame(frame2);
 }
 </script></body></html>
