@@ -245,6 +245,10 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.lineCap = "round";
     pops = pops.filter((p) => now - p.t < 700);
+    if (now < fog1) {
+      c.fillStyle = "rgba(255,255,255," + (0.22 + 0.6 * (fog1 - now) / (fog1 - fog0)).toFixed(3) + ")";
+      c.fillRect(0, 0, W, Hh);
+    }
     for (const p of pops) {
       const q = (now - p.t) / 700, e = 1 - (1 - q) ** 3;
       c.strokeStyle = p.c;
@@ -298,9 +302,9 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     $("end").hidden = false;
   }, tap2 = function(x, y) {
     const hit = seen.filter((q) => {
-      const o2 = q.o, z = q.r / o2.r, dx = q.x - x, dy = q.y - y, e = Math.hypot(dx / Math.max(o2.rx * z * 1.15, 12), dy / Math.max(o2.ry * z * 1.15, 12)), near = Math.hypot(dx, dy) < 28;
+      const o2 = q.o, z = q.r / o2.r, dx = q.x - x, dy = q.y - y, e = Math.hypot(dx / Math.max(o2.rx * z * 1.15, 12), dy / Math.max(o2.ry * z * 1.15, 12)), near = Math.hypot(dx, dy) < (o2.a ? 28 : 15);
       q.k = o2.a && (e < 1.3 || near) ? -2 + e : e < 1 ? e : 2 + e;
-      return q.r > (o2.a ? 1.4 : 2.2) && (e < 1 || near);
+      return q.r > (o2.a ? 1.4 : 4) && (e < 1 || near);
     }).sort((a, b) => a.k - b.k)[0];
     if (!hit) return false;
     const o = hit.o;
@@ -322,9 +326,24 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     save();
     hud2();
     return true;
+  }, vuoto2 = function() {
+    const t = performance.now();
+    if (t < fog1) return;
+    errori = errori.filter((q) => t - q < 5e3);
+    errori.push(t);
+    if (errori.length < 3) return;
+    if (t - fog1 > 6e4) volte = 0;
+    const d = [5, 10, 20][Math.min(volte++, 2)];
+    errori = [];
+    fog0 = t;
+    fog1 = t + d * 1e3;
+    dirty = 1;
+    say2("Troppa fretta", "Guarda, non toccare. La lente si schiarisce tra " + d + " secondi.", Math.min(d * 1e3, 6e3));
   }, restart2 = function() {
     for (const k in asked) delete asked[k];
     found.clear();
+    calma();
+    fog1 = 0;
     done = false;
     save();
     hud2();
@@ -347,7 +366,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     if (cam) settle2();
     else resume2() || home2();
   };
-  var bake = bake2, art = art2, resume = resume2, settle = settle2, zoomAt = zoomAt2, home = home2, mips = mips2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, restart = restart2, size = size2;
+  var bake = bake2, art = art2, resume = resume2, settle = settle2, zoomAt = zoomAt2, home = home2, mips = mips2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, vuoto = vuoto2, restart = restart2, size = size2;
   const $ = (i) => document.getElementById(i), cv = $("c");
   let c = cv.getContext("2d");
   const INK = "#171717", RED = "#d8231f", GREEN = "#3f9b2f", BLUE = "#1a5fd6", G1 = "#ececec", G2 = "#cfcfcf", G3 = "#8d8d8d";
@@ -580,6 +599,13 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   let pops = [], vx = 0, vy = 0, glide = null, last = 0;
   let sayT;
   const asked = {};
+  let attesa = 0, errori = [], volte = 0, fog0 = 0, fog1 = 0;
+  const nebbia = () => performance.now() < fog1, calma = () => {
+    errori = [];
+    volte = 0;
+    clearTimeout(attesa);
+    attesa = 0;
+  };
   const ptr = /* @__PURE__ */ new Map();
   let p0 = [0, 0], moved = 0, t0 = 0, lastTap = null, multi = false, pt = 0;
   const clean = () => {
@@ -632,20 +658,37 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     if (multi || e.timeStamp - pt > 80) vx = vy = 0;
     if (e.type === "pointerup" && !ptr.size && !multi && moved <= 14 && e.timeStamp - t0 < 800) {
       vx = vy = 0;
-      const [x, y] = p0, n = found.size;
+      const [x, y] = p0, n = found.size, cieca = nebbia();
       if (!$("end").hidden) {
-        tap2(x, y);
+        if (!cieca) tap2(x, y);
         if (found.size === n) {
           $("end").hidden = true;
           $("say").classList.add("off");
           glide = null;
         }
         lastTap = null;
-      } else if (tap2(x, y)) lastTap = null;
-      else if (lastTap && e.timeStamp - lastTap.t < 350 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40) {
+      } else if (!cieca && tap2(x, y)) {
+        lastTap = null;
+        if (found.size > n) calma();
+      } else if (lastTap && e.timeStamp - lastTap.t < 350 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40) {
+        clearTimeout(attesa);
+        attesa = 0;
         glide = { x, y, v: 1, n: 300 };
         lastTap = null;
-      } else lastTap = { x, y, t: e.timeStamp };
+      } else {
+        lastTap = { x, y, t: e.timeStamp };
+        if (cieca) say2("La lente è ancora appannata", "Intanto puoi guardarti in giro.", 2500);
+        else {
+          if (attesa) {
+            clearTimeout(attesa);
+            vuoto2();
+          }
+          if (!nebbia()) attesa = setTimeout(() => {
+            attesa = 0;
+            vuoto2();
+          }, 360);
+        }
+      }
     }
   };
   cv.addEventListener("pointerup", up);
@@ -712,6 +755,8 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     cam = v;
     settle2();
     dirty = 1;
+  }, get fog() {
+    return Math.max(0, Math.round(fog1 - performance.now()));
   }, get seen() {
     return seen;
   }, zoomAt: zoomAt2, pan, found, dn, S, things };
