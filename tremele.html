@@ -40,12 +40,12 @@ button:focus-visible,canvas:focus-visible{outline:3px solid var(--red);outline-o
 #ask h2{font-size:28px;line-height:1.05;font-weight:400;margin:0 0 8px}#ask p{margin:0 0 18px}#ask button{margin:0 10px 8px 0}#yes{background:var(--red);border-color:var(--red);color:#fff}
 #go{background:var(--red);border-color:var(--red);color:#fff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+</style><style>#menu{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;margin-right:8px;background:#fff;border:2px solid #171717;border-radius:22px;color:#171717}#menu:focus-visible{outline:3px solid #d8231f;outline-offset:2px}#goal{margin-right:auto;flex:none}#top{align-items:flex-start}#rt{display:flex;gap:8px}#rt button{white-space:nowrap;padding:4px 12px}@media(max-width:480px){#rt{flex-direction:column;align-items:flex-end}}</style></head><body>
 <script>window.onerror=function(m,f,l,c){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#d8231f;color:#fff;padding:14px;font:15px sans-serif';d.textContent='Errore: '+m+' ('+l+':'+c+') - '+navigator.userAgent;document.body.appendChild(d)};
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};</script>
 
 <canvas id="c" tabindex="0" aria-label="Disegno da esplorare con zoom e trascinamento"></canvas>
-<div id="top"><div id="goal" role="group" aria-label="Mele trovate: 0 su 3"></div><div id="rt"><button id="sec" hidden></button><button id="hint">Indizio</button></div></div>
+<div id="top"><a id="menu" href="./" aria-label="Torna al menù"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7l8 7M6 10v10h12V10M10 20v-6h4v6"/></svg></a><div id="goal" role="group" aria-label="Mele trovate: 0 su 3"></div><div id="rt"><button id="sec" hidden></button><button id="hint">Indizio</button></div></div>
 <div id="say"><b>Trova 3 mele</b>Pizzica per zoomare, trascina per spostarti, tocca quando ne vedi una.</div>
 <div id="zoom"><button id="redo" aria-label="Ricomincia da capo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M4 11a8 8 0 1 1 2.5 6.5M4 5v6h6"/></svg></button><button id="zin" aria-label="Avvicinati">+</button><button id="zout" aria-label="Allontanati">−</button></div>
 <section id="end" hidden><h1 id="et"></h1><p id="ep"></p><ul id="el"></ul><div><button id="go">Continua a esplorare</button><button id="again">Ricomincia</button></div></section>
@@ -87,6 +87,14 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       if (q && (q[2] < x0 || q[0] > x1 || q[3] < y0 || q[1] > y1 || q[2] - q[0] < e && q[3] - q[1] < e)) continue;
       o(t);
     }
+  }, resume2 = function() {
+    const v = view;
+    view = null;
+    if (!v || !S[v[0]] || !v.slice(1).every(Number.isFinite) || !(v[1] > 0)) return false;
+    const s = v[1] * W;
+    cam = { k: v[0], s, x: W / 2 - v[2] * s, y: Hh / 2 - v[3] * s };
+    settle2();
+    return true;
   }, settle2 = function() {
     let k = cam.k, m = cam, n = 0;
     while (!covers(k, m) && n++ < 20) [k, m] = upT(k, m);
@@ -306,9 +314,10 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     W = w;
     Hh = h;
     dirty = 1;
-    cam ? settle2() : home2();
+    if (cam) settle2();
+    else resume2() || home2();
   };
-  var bake = bake2, art = art2, settle = settle2, zoomAt = zoomAt2, home = home2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, restart = restart2, size = size2;
+  var bake = bake2, art = art2, resume = resume2, settle = settle2, zoomAt = zoomAt2, home = home2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, restart = restart2, size = size2;
   const $ = (i) => document.getElementById(i), cv = $("c");
   let c = cv.getContext("2d");
   const INK = "#171717", RED = "#d8231f", GREEN = "#3f9b2f", BLUE = "#1a5fd6", G1 = "#ececec", G2 = "#cfcfcf", G3 = "#8d8d8d";
@@ -820,18 +829,20 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   });
   const apples = things.filter((o) => o.a), eggs = things.filter((o) => !o.a);
   let W = 1, Hh = 1, shown = 0, cam, found = /* @__PURE__ */ new Set(), done = false, won = false, dirty = 1;
+  let view = null;
   try {
     const s = JSON.parse(localStorage.getItem("tremele") || "null");
     if (s) {
       found = new Set(s.f);
       done = !!s.d;
       won = !!(s.w || s.d);
+      view = s.v || null;
     }
   } catch {
   }
   const save = () => {
     try {
-      localStorage.setItem("tremele", JSON.stringify({ f: [...found], d: done, w: won }));
+      localStorage.setItem("tremele", JSON.stringify({ f: [...found], d: done, w: won, v: cam && [cam.k, cam.s / W, (W / 2 - cam.x) / cam.s, (Hh / 2 - cam.y) / cam.s] }));
     } catch {
     }
   };
@@ -940,6 +951,16 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     zoomAt2(e.clientX, e.clientY, Math.exp(-Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1))) * (e.ctrlKey ? 0.01 : 22e-4)));
   }, { passive: false });
   for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault());
+  addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) save();
+  });
+  if (found.size) {
+    const q = $("say").querySelector("b");
+    q.textContent = "Bentornato";
+    while (q.nextSibling) q.nextSibling.remove();
+    q.after("Riprendi da dove eri rimasto.");
+  }
   const btn = (id, v) => $(id).addEventListener("click", () => glide = { x: W / 2, y: Hh / 2, v, n: 260 });
   btn("zin", 1);
   btn("zout", -1);
