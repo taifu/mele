@@ -550,8 +550,16 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     if (multi || e.timeStamp - pt > 80) vx = vy = 0;
     if (e.type === "pointerup" && !ptr.size && !multi && moved <= 14 && e.timeStamp - t0 < 800) {
       vx = vy = 0;
-      const [x, y] = p0;
-      if (tap2(x, y)) lastTap = null;
+      const [x, y] = p0, n = found.size;
+      if (!$("end").hidden) {
+        tap2(x, y);
+        if (found.size === n) {
+          $("end").hidden = true;
+          $("say").classList.add("off");
+          glide = null;
+        }
+        lastTap = null;
+      } else if (tap2(x, y)) lastTap = null;
       else if (lastTap && e.timeStamp - lastTap.t < 350 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40) {
         glide = { x, y, v: 1, n: 300 };
         lastTap = null;
@@ -593,6 +601,9 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   };
   $("redo").addEventListener("click", ask);
   $("no").addEventListener("click", () => $("ask").hidden = true);
+  $("ask").addEventListener("click", (e) => {
+    if (e.target === $("ask")) $("ask").hidden = true;
+  });
   $("yes").addEventListener("click", () => {
     $("ask").hidden = true;
     restart2();
