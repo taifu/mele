@@ -141,24 +141,37 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     const b = S.nonna.cover, s = Math.max(W / b[2], Hh / b[3]) * 1.02;
     cam = { k: "nonna", s, x: W / 2 - (b[0] + b[2] * 0.47) * s, y: Hh / 2 - (b[1] + b[3] / 2) * s };
     settle2();
+  }, squircle2 = function() {
+    if (sq) return sq;
+    const n = 160, q = mk(n, n), x = q.getContext("2d"), d = x.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      const a = Math.abs((i % n + 0.5) / n * 2 - 1), b = Math.abs(((i / n | 0) + 0.5) / n * 2 - 1), v = Math.min(1, Math.max(0, (1 - (a ** 3.6 + b ** 3.6)) / 0.25));
+      d.data[i * 4 + 3] = 255 * v * v * (3 - 2 * v);
+    }
+    x.putImageData(d, 0, 0);
+    return sq = q;
   }, mips2 = function(im, soft) {
-    const L2 = [];
-    let q = mk(im.naturalWidth, im.naturalHeight), x = q.getContext("2d");
-    x.drawImage(im, 0, 0);
+    const W0 = im.naturalWidth, H0 = im.naturalHeight, z = soft ? Math.min(1, 1100 / W0) : 0.5, L2 = soft ? [] : [im], q0 = mk(Math.max(1, Math.round(W0 * z)), Math.max(1, Math.round(H0 * z))), x = q0.getContext("2d");
+    let q = q0;
+    x.imageSmoothingQuality = "high";
+    x.drawImage(im, 0, 0, q.width, q.height);
     if (soft) {
-      const [a, b, rx, ry] = soft;
       x.globalCompositeOperation = "destination-in";
-      x.translate(a, b);
-      x.scale(rx, ry);
-      const g = x.createRadialGradient(0, 0, 0.86, 0, 0, 1);
-      g.addColorStop(0, "#000");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      x.fillStyle = g;
-      x.fillRect(-4, -4, 8, 8);
+      if (typeof soft === "number") x.drawImage(squircle2(), 0, 0, q.width, q.height);
+      else {
+        const [a, b, rx, ry] = soft;
+        x.translate(a * z, b * z);
+        x.scale(rx * z, ry * z);
+        const g = x.createRadialGradient(0, 0, 0.86, 0, 0, 1);
+        g.addColorStop(0, "#000");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        x.fillStyle = g;
+        x.fillRect(-4, -4, 8, 8);
+      }
     }
     L2.push(q);
     while (q.width > 60) {
-      const n = mk(q.width >> 1, q.height >> 1), y = n.getContext("2d");
+      const n = mk(Math.max(1, q.width >> 1), Math.max(1, q.height >> 1)), y = n.getContext("2d");
       y.imageSmoothingQuality = "high";
       y.drawImage(q, 0, 0, n.width, n.height);
       L2.push(q = n);
@@ -174,7 +187,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     if (depth && s.cp) c.clip(s.cp);
     if (s.art) art2(s, m, t);
     else {
-      const L2 = depth && s.soft ? s.sm : s.im, l = Math.max(0, Math.min(L2.length - 1, Math.floor(Math.log2(1 / (m.s * dpr)) + 0.25)));
+      const L2 = depth && s.soft ? s.sm : s.im, l = Math.max(0, Math.min(L2.length - 1, Math.floor(Math.log2(L2[0].width / (s.w * m.s * dpr)) + 0.25)));
       c.imageSmoothingQuality = "high";
       {
         const x0 = Math.max(0, Math.floor(-m.x / m.s) - 2), y0 = Math.max(0, Math.floor(-m.y / m.s) - 2), x1 = Math.min(s.w, Math.ceil((W - m.x) / m.s) + 2), y1 = Math.min(s.h, Math.ceil((Hh - m.y) / m.s) + 2), fx = L2[l].width / s.w, fy = L2[l].height / s.h;
@@ -365,7 +378,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     if (cam) settle2();
     else resume2() || home2();
   };
-  var bake = bake2, art = art2, resume = resume2, settle = settle2, zoomAt = zoomAt2, home = home2, mips = mips2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, vuoto = vuoto2, restart = restart2, size = size2;
+  var bake = bake2, art = art2, resume = resume2, settle = settle2, zoomAt = zoomAt2, home = home2, squircle = squircle2, mips = mips2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, vuoto = vuoto2, restart = restart2, size = size2;
   const $ = (i) => document.getElementById(i), cv = $("c");
   let c = cv.getContext("2d");
   const INK = "#171717", RED = "#d8231f", GREEN = "#3f9b2f", BLUE = "#1a5fd6", G1 = "#ececec", G2 = "#cfcfcf", G3 = "#8d8d8d";
@@ -595,6 +608,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     q.height = h;
     return q;
   };
+  let sq = null;
   let pops = [], vx = 0, vy = 0, glide = null, last = 0;
   let sayT;
   const asked = {};
@@ -763,8 +777,11 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   Promise.all(names.map((k) => new Promise((yes, no) => {
     const im = new Image();
     im.onload = () => {
-      S[k].im = mips2(im);
-      if (S[k].soft) S[k].sm = mips2(im, S[k].soft);
+      if (!S[k]) IM[k] = ritaglio(im);
+      else {
+        S[k].im = mips2(im);
+        if (S[k].soft) S[k].sm = mips2(im, S[k].soft);
+      }
       $("load").textContent = "Sto stendendo le stampe… ".concat(++ok, " di ").concat(names.length);
       yes();
     };
