@@ -303,8 +303,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     errori = errori.filter((q) => t - q < 5e3);
     errori.push(t);
     if (errori.length < 3) return;
-    if (t - fog1 > 6e4) volte = 0;
-    const d = [5, 10, 20][Math.min(volte++, 2)];
+    const d = 5;
     errori = [];
     fog0 = t;
     fog1 = t + d * 1e3;
@@ -894,10 +893,9 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     glide = { x: x != null ? x : W / 2, y: y != null ? y : Hh * 0.55, v: Math.log(f) * 260 / n, n, dx: x == null ? 0 : (W / 2 - x) / n, dy: x == null ? 0 : (Hh / 2 - y) / n };
   };
   const rank = (q) => q.o.big ? q.r < Math.max(W, Hh) * 1.6 ? 5 : 99 : q.in || q.o.a ? q.k : 10 + q.k;
-  let attesa = 0, errori = [], volte = 0, fog0 = 0, fog1 = 0;
+  let attesa = 0, errori = [], fog0 = 0, fog1 = 0;
   const nebbia = () => performance.now() < fog1, calma = () => {
     errori = [];
-    volte = 0;
     clearTimeout(attesa);
     attesa = 0;
   };
