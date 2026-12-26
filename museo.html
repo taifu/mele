@@ -545,7 +545,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   };
   const box = (x, y, w, h) => "M".concat(x, " ").concat(y, "h").concat(w, "v").concat(h, "h").concat(-w, "Z");
   const S = {
-    sala: { w: 2100, h: 1575, su: ["camera", 1028, 240, 164], oro: 0.05, dove: "nella sala" },
+    sala: { w: 2100, h: 1575, su: ["camera", 1028, 240, 164], ritorni: [["mele", 1350, 250, 60], ["tigre", 1250, 330, 64], ["iris", 500, 1230, 60], ["ponte", 900, 760, 56]], oro: 0.05, dove: "nella sala" },
     babele: { w: 2200, h: 1597, su: ["sala", 1142, 763, 536], oro: 0, dove: "alla torre" },
     jatte: { w: 2100, h: 1394, su: ["babele", 1010, 1310, 190], oro: 0.05, dove: "nel parco" },
     camera: { w: 1900, h: 1473, su: ["jatte", 1190, 1010, 170], oro: 0.05, dove: "nella camera" },

@@ -50,7 +50,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
 <div id="zoom"><button id="redo" aria-label="Ricomincia da capo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M4 11a8 8 0 1 1 2.5 6.5M4 5v6h6"/></svg></button><button id="zin" aria-label="Avvicinati">+</button><button id="zout" aria-label="Allontanati">−</button></div>
 <section id="end" hidden><h1 id="et"></h1><p id="ep"></p><ul id="el"></ul><div><button id="go">Continua a esplorare</button><button id="again">Ricomincia</button></div></section>
 <div id="ask" role="alertdialog" aria-labelledby="qt" aria-describedby="qp" hidden><div><h2 id="qt">Ricominciare da capo?</h2><p id="qp"></p><button id="no">Annulla</button><button id="yes">Sì, azzera tutto</button></div></div>
-<script>var _a;
+<script>var _a, _b;
 {
   let bake2 = function(s) {
     const b = s.box, z = Math.min(1800 / b[2], 1800 / b[3]), q = document.createElement("canvas"), k = c, L2 = [q];
@@ -102,8 +102,9 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       go = 0;
       const look = (p, pm) => {
         for (const q of kids[p] || []) {
-          const qm = dn(q, pm);
+          const qm = dn(q, pm, p);
           if (S[q].cover ? covers(q, qm) : look(q, qm)) {
+            S[q].up = via(p, q);
             if (S[q].cover) {
               k = q;
               m = qm;
@@ -125,6 +126,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     settle2();
     dirty = 1;
   }, home2 = function() {
+    if (S.apple.vie) S.apple.up = S.apple.vie[0];
     const s = Math.max(0.36, Math.min(0.62, W / 1050)), q = s / 0.03;
     cam = { k: "apple", s: q, x: W * 0.48 + 100 * q, y: Hh * 0.74 + 230 * q };
     settle2();
@@ -161,7 +163,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       c.restore();
     }
     c.restore();
-    for (const q of kids[k] || []) draw2(q, dn(q, m), t, depth + 1);
+    for (const q of kids[k] || []) draw2(q, dn(q, m, k), t, depth + 1);
   }, frame2 = function(now) {
     const t = still ? 3 : now / 1e3, dt = Math.min(50, now - last);
     last = now;
@@ -656,12 +658,13 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       P("M136 1052V1012A34 34 0 0 1 204 1012V1052Z", INK, INK, 4);
     }) },
     /* casa del topo */
-    mouse: { box: [0, 0, 1e3, 1e3], cover: [60, 300, 880, 700], cap: 0.02, up: ["room", 140, 992, 0.06], clip: "M0 1000V500A500 500 0 0 1 1000 500V1000Z", art: scene(() => {
+    mouse: { box: [0, 0, 1e3, 1e3], cover: [60, 300, 880, 700], cap: 0.09, up: ["room", 140, 992, 0.06], clip: "M0 1000V500A500 500 0 0 1 1000 500V1000Z", art: scene(() => {
       P(box(0, 0, 1e3, 1e3), "#f1f1f1", 0);
       H(box(0, 0, 1e3, 760), 0, 0, 1e3, 760, 34, 2, 1, G2);
       H(box(0, 0, 260, 760), 0, 0, 260, 760, 20, 2.5, -1, G3);
       P(box(0, 760, 1e3, 240), "#d9d9d9", INK, 4);
       for (let i = 0; i < 6; i++) L(0, 770 + i * i * 9, 1e3, 768 + i * i * 9, 2);
+      R(545.4, 593.4, 29.2, 35.2, "#3b3b3b", 2);
       R(610, 460, 300, 16, "#fff", 4);
       P("M640 476l0 34l28-34M880 476l0 34l-28-34", 0, INK, 3.5);
       P("M640 460L648 392H696L704 460Z", "#fff", INK, 4);
@@ -693,7 +696,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       O(500, 356, 26, 30, "#fff", 4);
     }) },
     /* il mare in bottiglia */
-    sea: { box: [0, 0, 1e3, 500], cover: [150, 75, 700, 350], cap: 0.02, up: ["room", 225, 707.5, 0.13], clip: el(500, 250, 500, 250), art: scene(() => {
+    sea: { box: [0, 0, 1e3, 500], cover: [150, 75, 700, 350], cap: 0.09, up: ["room", 225, 707.5, 0.13], clip: el(500, 250, 500, 250), art: scene(() => {
       P(box(0, 0, 1e3, 500), "#fff", 0);
       O(800, 110, 38, 38, "#fff", 4);
       for (let i = 0; i < 12; i++) {
@@ -715,12 +718,22 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
         for (let x = -20 + j % 2 * 25; x < 1e3; x += 50) q += "M".concat(x, " ").concat(262 + j * j * 2.6 + j * 8, "q12 -12 25 0t25 0");
         P(q, 0, j % 3 ? G3 : INK, 2.5);
       }
+      R(548.4, 242, 23.2, 28, "#fff", 2);
     }) }
   };
   const kids = {};
   for (const k in S) {
     const [p] = S[k].up;
     ((_a = kids[p]) != null ? _a : kids[p] = []).push(k);
+  }
+  {
+    const v = S.apple, b = v.box;
+    v.vie = [v.up];
+    for (const [p, x, y, w] of [["mouse", 560, 611, 26], ["sea", 560, 256, 20]]) {
+      const z = w / b[2];
+      v.vie.push([p, x - (b[0] + b[2] / 2) * z, y - (b[1] + b[3] / 2) * z, z]);
+      ((_b = kids[p]) != null ? _b : kids[p] = []).push("apple");
+    }
   }
   const mela = (r, id) => () => {
     c.save();
@@ -856,21 +869,24 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       done = !!s.d;
       won = !!(s.w || s.d);
       view = s.v || null;
+      const q = (S.apple.vie || []).find((v) => v[0] === s.u);
+      if (q) S.apple.up = q;
     }
   } catch {
   }
   const save = () => {
     try {
-      localStorage.setItem("tremele", JSON.stringify({ f: [...found], d: done, w: won, v: cam && [cam.k, cam.s / W, (W / 2 - cam.x) / cam.s, (Hh / 2 - cam.y) / cam.s] }));
+      localStorage.setItem("tremele", JSON.stringify({ f: [...found], d: done, w: won, u: S.apple.up[0], v: cam && [cam.k, cam.s / W, (W / 2 - cam.x) / cam.s, (Hh / 2 - cam.y) / cam.s] }));
     } catch {
     }
   };
+  const via = (p, q) => p && S[q].vie && S[q].vie.find((v) => v[0] === p) || S[q].up;
   const upT = (k, m) => {
     const [p, x, y, s] = S[k].up, z = m.s / s;
     return [p, { s: z, x: m.x - x * z, y: m.y - y * z }];
   };
-  const dn = (k, m) => {
-    const [, x, y, s] = S[k].up;
+  const dn = (k, m, p) => {
+    const [, x, y, s] = via(p, k);
     return { s: m.s * s, x: m.x + x * m.s, y: m.y + y * m.s };
   };
   const covers = (k, m) => {

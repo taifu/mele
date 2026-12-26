@@ -537,7 +537,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
   };
   const box = (x, y, w, h) => "M".concat(x, " ").concat(y, "h").concat(w, "v").concat(h, "h").concat(-w, "Z");
   const S = {
-    citta: { w: 2100, h: 1400, su: ["terra", 545, 852, 110], dove: "in città" },
+    citta: { w: 2100, h: 1400, su: ["terra", 545, 852, 110], ritorni: [["casa", 600, 330, 56], ["ruota", 1156, 444, 56], ["corsia", 990, 690, 46], ["pozza", 841, 488, 66]], dove: "in città" },
     cortile: { w: 1900, h: 1425, su: ["citta", 770, 1050, 160], dove: "nel cortile" },
     stanza: { w: 1800, h: 1200, su: ["cortile", 1039, 758, 62], dove: "nella stanza" },
     piazza: { w: 1900, h: 1925, su: ["stanza", 1368, 330, 150], dove: "in piazza" },

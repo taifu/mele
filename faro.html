@@ -51,7 +51,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
 <section id="end" hidden><h1 id="et"></h1><p id="ep"></p><ul id="el"></ul><div><button id="go">Continua a esplorare</button><button id="again">Ricomincia</button></div></section>
 <div id="load" role="status">Sto stendendo le stampe…</div>
 <div id="ask" role="alertdialog" aria-labelledby="qt" aria-describedby="qp" hidden><div><h2 id="qt">Ricominciare da capo?</h2><p id="qp"></p><button id="no">Annulla</button><button id="yes">Sì, azzera tutto</button></div></div>
-<script>var _a, _b;
+<script>var _a, _b, _c;
 {
   let bake2 = function(s) {
     const b = s.box, z = Math.min(1800 / b[2], 1800 / b[3]), q = document.createElement("canvas"), k = c, L2 = [q];
@@ -101,13 +101,17 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     while (!covers(k, m) && n++ < 20) [k, m] = upT(k, m);
     const look = (p, pm, d) => {
       for (const q of kids[p] || []) {
-        const qm = dn(q, pm);
+        const qm = dn(q, pm, p);
         if (covers(q, qm)) {
+          S[q].up = via(p, q);
           k = q;
           m = qm;
           return 1;
         }
-        if (d < 4 && look(q, qm, d + 1)) return 1;
+        if (d < 4 && look(q, qm, d + 1)) {
+          S[q].up = via(p, q);
+          return 1;
+        }
       }
       return 0;
     };
@@ -119,7 +123,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       for (let go = 1, n = 0; go && n < 6; n++) {
         go = 0;
         for (const q of kids[k] || []) {
-          const a = dn(q, m), b = S[q].box;
+          const a = dn(q, m, k), b = S[q].box;
           if (x > a.x + b[0] * a.s && y > a.y + b[1] * a.s && x < a.x + (b[0] + b[2]) * a.s && y < a.y + (b[1] + b[3]) * a.s) {
             k = q;
             m = a;
@@ -137,6 +141,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     settle2();
     dirty = 1;
   }, home2 = function() {
+    if (S.mare.vie) S.mare.up = S.mare.vie[0];
     const q = Math.max(0.36, Math.min(0.62, W / 1080)), s = q / 0.12;
     cam = { k: "mare", s, x: W / 2 - (820 + 20 * 0.12) * s, y: Hh * 0.56 - (850 - 380 * 0.12) * s };
     settle2();
@@ -214,7 +219,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       c.restore();
     }
     c.restore();
-    for (const q of kids[k] || []) draw2(q, dn(q, m), t, depth + 1);
+    for (const q of kids[k] || []) draw2(q, dn(q, m, k), t, depth + 1);
     if (depth && s.ring) {
       c.save();
       set();
@@ -774,6 +779,15 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     ((_b = kids[_a = v.up[0]]) != null ? _b : kids[_a] = []).push(k);
     if (v.clip) v.cp = new Path2D(v.clip);
   }
+  {
+    const v = S.mare, b = v.box;
+    v.vie = [v.up];
+    for (const [p, x, y, w] of [["luna", 684, 451, 36], ["sub", 248, 447, 58], ["formiche", 719, 388, 44]]) {
+      const z = w / b[2];
+      v.vie.push([p, x - (b[0] + b[2] / 2) * z, y - (b[1] + b[3] / 2) * z, z]);
+      ((_c = kids[p]) != null ? _c : kids[p] = []).push("mare");
+    }
+  }
   const AP = new Path2D(APPLE);
   let hq = "";
   for (let i = 0; i < 15; i++) {
@@ -987,21 +1001,24 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       done = !!s.d;
       won = !!(s.w || s.d);
       view = s.v || null;
+      const q = (S.mare.vie || []).find((v) => v[0] === s.u);
+      if (q) S.mare.up = q;
     }
   } catch {
   }
   const save = () => {
     try {
-      localStorage.setItem("melefaro", JSON.stringify({ f: [...found], d: done, w: won, v: cam && [cam.k, cam.s / W, (W / 2 - cam.x) / cam.s, (Hh / 2 - cam.y) / cam.s] }));
+      localStorage.setItem("melefaro", JSON.stringify({ f: [...found], d: done, w: won, u: S.mare.up[0], v: cam && [cam.k, cam.s / W, (W / 2 - cam.x) / cam.s, (Hh / 2 - cam.y) / cam.s] }));
     } catch {
     }
   };
+  const via = (p, q) => p && S[q].vie && S[q].vie.find((v) => v[0] === p) || S[q].up;
   const upT = (k, m) => {
     const [p, x, y, s] = S[k].up, z = m.s / s;
     return [p, { s: z, x: m.x - x * z, y: m.y - y * z }];
   };
-  const dn = (k, m) => {
-    const [, x, y, s] = S[k].up;
+  const dn = (k, m, p) => {
+    const [, x, y, s] = via(p, k);
     return { s: m.s * s, x: m.x + x * m.s, y: m.y + y * m.s };
   };
   const covers = (k, m) => {
