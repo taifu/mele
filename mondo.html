@@ -192,26 +192,82 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       L2.push(q = n);
     }
     return L2;
-  }, draw2 = function(k, m, t, depth) {
+  }, velo2 = function() {
+    if (sq2) return sq2;
+    const n = 128, q = mk(n, n), x = q.getContext("2d"), d = x.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      const a = Math.abs((i % n + 0.5) / n * 2 - 1), b = Math.abs(((i / n | 0) + 0.5) / n * 2 - 1), v = Math.min(1, Math.max(0, (1 - (a ** 2.3 + b ** 2.3) ** (1 / 2.3)) / 0.72));
+      d.data[i * 4 + 3] = 255 * v * v * (3 - 2 * v);
+    }
+    x.putImageData(d, 0, 0);
+    return sq2 = q;
+  }, fondi2 = function(p, q, u) {
+    var _a2, _b2;
+    const P2 = S[p], Q = S[q], w = Q.w * u[3], h = Q.h * u[3], z = P2.im[0].width / P2.w, n = 5, o = mk(n, n), y = o.getContext("2d"), L2 = P2.im;
+    const x0 = Math.max(0, u[1] - w * 0.35), y0 = Math.max(0, u[2] - h * 0.35), x1 = Math.min(P2.w, u[1] + w * 1.35), y1 = Math.min(P2.h, u[2] + h * 1.35);
+    let l = 0;
+    while (l < L2.length - 1 && (x1 - x0) * L2[l].width / P2.w > 24) l++;
+    const f = L2[l].width / P2.w;
+    y.imageSmoothingQuality = "high";
+    y.drawImage(L2[l], x0 * f, y0 * f, Math.max(1, (x1 - x0) * f), Math.max(1, (y1 - y0) * f), 0, 0, n, n);
+    const W1 = 320, H1 = Math.round(W1 * Q.h / Q.w), g = mk(W1, H1), c2 = g.getContext("2d"), amb = () => {
+      const X = (x0 - u[1]) / w * W1, Y = (y0 - u[2]) / h * H1, A2 = (x1 - x0) / w * W1, B = (y1 - y0) / h * H1;
+      c2.drawImage(o, X - A2 * 0.1, Y - B * 0.1, A2 * 1.2, B * 1.2);
+    };
+    let b = 0;
+    while (b < Q.im.length - 1 && Q.im[b + 1].width >= W1) b++;
+    c2.imageSmoothingQuality = "high";
+    c2.drawImage(Q.im[b], 0, 0, W1, H1);
+    c2.globalCompositeOperation = "color";
+    c2.globalAlpha = 0.5 * ((_a2 = Q.tinta) != null ? _a2 : 1);
+    amb();
+    c2.globalCompositeOperation = "source-over";
+    c2.globalAlpha = 0.3 * ((_b2 = Q.tinta) != null ? _b2 : 1);
+    amb();
+    c2.globalAlpha = 1;
+    c2.globalCompositeOperation = "destination-in";
+    c2.drawImage(velo2(), 0, 0, W1, H1);
+    const R2 = [g];
+    let e = g;
+    while (e.width > 40) {
+      const j = mk(e.width >> 1, Math.max(1, e.height >> 1)), t = j.getContext("2d");
+      t.imageSmoothingQuality = "high";
+      t.drawImage(e, 0, 0, j.width, j.height);
+      R2.push(e = j);
+    }
+    return R2;
+  }, draw2 = function(k, m, t, depth, p, A2 = 1) {
     const s = S[k], x = m.x + s.box[0] * m.s, y = m.y + s.box[1] * m.s, w = s.box[2] * m.s, h = s.box[3] * m.s;
     if (x > W || y > Hh || x + w < 0 || y + h < 0 || w < 3 || depth > 16) return;
     const set = () => c.setTransform(m.s * dpr, 0, 0, m.s * dpr, m.x * dpr, m.y * dpr);
+    const g = depth && s.fu && s.fu[p] ? Math.min(s.cover[2] * m.s / W, s.cover[3] * m.s / Hh) : 9, vz = gradino(0.22, 0.85, g), vc = gradino(0.07, 0.26, g), A0 = A2;
     c.save();
     set();
     c.lineCap = c.lineJoin = "round";
-    if (depth && s.cp) c.clip(s.cp);
-    if (s.art) art2(s, m, t);
-    else {
-      const L2 = depth && s.soft ? s.sm : s.im, l = Math.max(0, Math.min(L2.length - 1, Math.floor(Math.log2(L2[0].width / (s.w * m.s * dpr)) + 0.25)));
-      c.imageSmoothingQuality = L2[l].width > s.w * m.s * dpr ? "high" : "low";
-      {
-        const x0 = Math.max(0, Math.floor(-m.x / m.s) - 2), y0 = Math.max(0, Math.floor(-m.y / m.s) - 2), x1 = Math.min(s.w, Math.ceil((W - m.x) / m.s) + 2), y1 = Math.min(s.h, Math.ceil((Hh - m.y) / m.s) + 2), fx = L2[l].width / s.w, fy = L2[l].height / s.h;
-        if (x1 > x0 && y1 > y0) c.drawImage(L2[l], x0 * fx, y0 * fy, (x1 - x0) * fx, (y1 - y0) * fy, x0, y0, x1 - x0, y1 - y0);
+    if (vz < 1) {
+      const F = s.fu[p], l = Math.max(0, Math.min(F.length - 1, Math.floor(Math.log2(F[0].width / (s.w * m.s * dpr)) + 0.25)));
+      c.globalAlpha = A0 * (1 - gradino(0.6, 1, vz));
+      c.imageSmoothingQuality = "high";
+      c.drawImage(F[l], 0, 0, s.w, s.h);
+      A2 = A0 * vc;
+    }
+    c.globalAlpha = A0 * vz;
+    if (vz > 0) {
+      if (depth && s.cp) c.clip(s.cp);
+      if (s.art) art2(s, m, t);
+      else {
+        const L2 = depth && s.soft ? s.sm : s.im, l = Math.max(0, Math.min(L2.length - 1, Math.floor(Math.log2(L2[0].width / (s.w * m.s * dpr)) + 0.25)));
+        c.imageSmoothingQuality = L2[l].width > s.w * m.s * dpr ? "high" : "low";
+        {
+          const x0 = Math.max(0, Math.floor(-m.x / m.s) - 2), y0 = Math.max(0, Math.floor(-m.y / m.s) - 2), x1 = Math.min(s.w, Math.ceil((W - m.x) / m.s) + 2), y1 = Math.min(s.h, Math.ceil((Hh - m.y) / m.s) + 2), fx = L2[l].width / s.w, fy = L2[l].height / s.h;
+          if (x1 > x0 && y1 > y0) c.drawImage(L2[l], x0 * fx, y0 * fy, (x1 - x0) * fx, (y1 - y0) * fy, x0, y0, x1 - x0, y1 - y0);
+        }
       }
     }
+    c.globalAlpha = A2;
     for (const o of things) if (o.in === k) {
-      seen.push({ o, x: m.x + o.x * m.s, y: m.y + o.y * m.s, r: o.r * m.s });
-      if (o.r * m.s < 0.4) continue;
+      if (A2 > 0.12) seen.push({ o, x: m.x + o.x * m.s, y: m.y + o.y * m.s, r: o.r * m.s });
+      if (o.r * m.s < 0.4 || A2 < 0.02) continue;
       const v = found.has(o.id);
       c.save();
       c.translate(o.x, o.y);
@@ -230,7 +286,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
       c.restore();
     }
     c.restore();
-    for (const q of kids[k] || []) draw2(q, dn(q, m), t, depth + 1);
+    if (A2 > 0.02) for (const q of kids[k] || []) draw2(q, dn(q, m), t, depth + 1, k, A2);
     if (depth && s.ring) {
       c.save();
       set();
@@ -393,7 +449,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     if (cam) settle2();
     else resume2() || home2();
   };
-  var bake = bake2, art = art2, ritaglio = ritaglio2, figura = figura2, resume = resume2, settle = settle2, zoomAt = zoomAt2, home = home2, squircle = squircle2, mips = mips2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, vuoto = vuoto2, restart = restart2, size = size2;
+  var bake = bake2, art = art2, ritaglio = ritaglio2, figura = figura2, resume = resume2, settle = settle2, zoomAt = zoomAt2, home = home2, squircle = squircle2, mips = mips2, velo = velo2, fondi = fondi2, draw = draw2, frame = frame2, say = say2, tip = tip2, hud = hud2, end = end2, tap = tap2, vuoto = vuoto2, restart = restart2, size = size2;
   const $ = (i) => document.getElementById(i), cv = $("c");
   let c = cv.getContext("2d");
   const INK = "#171717", RED = "#d8231f", GREEN = "#3f9b2f", BLUE = "#1a5fd6", G1 = "#ececec", G2 = "#cfcfcf", G3 = "#8d8d8d";
@@ -648,6 +704,11 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     return q;
   };
   let sq = null;
+  let sq2 = null;
+  const gradino = (a, b, v) => {
+    v = Math.min(1, Math.max(0, (v - a) / (b - a)));
+    return v * v * (3 - 2 * v);
+  };
   let pops = [], vx = 0, vy = 0, glide = null, last = 0;
   let sayT;
   const asked = {};
@@ -827,7 +888,8 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
     im.onerror = no;
     im.src = IMG[k];
   }))).then(() => {
-    for (const k in S) if (S[k].art) S[k].bit = bake2(S[k]);
+    var _a2, _b2;
+    for (const p in kids) for (const q of kids[p]) if (typeof S[q].soft === "number") ((_b2 = (_a2 = S[q]).fu) != null ? _b2 : _a2.fu = {})[p] = fondi2(p, q, (S[q].vie || []).find((v) => v[0] === p) || S[q].up);
     $("load").hidden = true;
     sayT = setTimeout(() => $("say").classList.add("off"), 7e3);
     requestAnimationFrame(frame2);
